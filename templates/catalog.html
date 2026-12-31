@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Product Catalog</h1>
+<form class="search" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search products">
+  <button>Search</button>
+</form>
+<div class="grid">
+  {% for product in products %}
+    <article class="card">
+      <img class="product-image" src="{{ url_for('static', filename='images/' + product['image']) }}" alt="{{ product['name'] }}">
+      <h2>{{ product['name'] }}</h2>
+      <p>{{ product['description'] }}</p>
+      <strong>${{ "%.2f"|format(product['price']) }}</strong>
+      <p>Stock: {{ product['stock'] }}</p>
+      {% if current_user %}
+        <form method="post" action="{{ url_for('add_to_cart', product_id=product['id']) }}">
+          <button {% if product['stock'] < 1 %}disabled{% endif %}>Add to cart</button>
+        </form>
+      {% endif %}
+    </article>
+  {% else %}
+    <p>No products found.</p>
+  {% endfor %}
+</div>
+{% endblock %}
